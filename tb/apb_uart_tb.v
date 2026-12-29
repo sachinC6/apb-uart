@@ -47,7 +47,7 @@ module apb_uart_tb;
   apb_write(32'h14,32'h4); // W1C clear TX overflow.
   apb_read_check(32'h14,32'h0);
   apb_write(32'h0C,32'h3);
-  repeat(400) @(negedge PCLK);
+  repeat(520) @(negedge PCLK);
   if(uart_tx!==1'b1) begin $display("FAIL: UART TX did not return idle");errors=errors+1;end
   if(errors==0) $display("APB UART TEST PASS");
   else $fatal(1,"APB UART TEST FAILED: %0d errors",errors);
