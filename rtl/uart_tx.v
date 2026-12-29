@@ -10,25 +10,27 @@ module uart_tx (
     output reg tx_done
 );
 
-    reg [7:0] data_reg;
-    reg [15:0] baud_count;
-    reg [3:0] bit_count;
-    reg [1:0] state;
-
     localparam IDLE  = 2'd0;
     localparam START = 2'd1;
     localparam DATA  = 2'd2;
     localparam STOP  = 2'd3;
 
+    reg [1:0] state;
+    reg [7:0] data_reg;
+    reg [15:0] count;
+    reg [2:0] bit_index;
+
+    wire baud_tick = (count >= baud_div - 1'b1);
+
     always @(posedge clk or posedge rst) begin
         if (rst) begin
-            tx         <= 1'b1;
-            tx_busy    <= 1'b0;
-            tx_done    <= 1'b0;
-            data_reg   <= 8'd0;
-            baud_count <= 16'd0;
-            bit_count  <= 4'd0;
-            state      <= IDLE;
+            state     <= IDLE;
+            tx        <= 1'b1;
+            tx_busy   <= 1'b0;
+            tx_done   <= 1'b0;
+            data_reg  <= 8'd0;
+            count     <= 16'd0;
+            bit_index <= 3'd0;
         end else begin
             tx_done <= 1'b0;
 
@@ -36,51 +38,52 @@ module uart_tx (
                 IDLE: begin
                     tx      <= 1'b1;
                     tx_busy <= 1'b0;
+                    count   <= 0;
 
-                    if (tx_start) begin
-                        data_reg   <= tx_data;
-                        baud_count <= 16'd0;
-                        bit_count  <= 4'd0;
-                        tx_busy    <= 1'b1;
-                        tx         <= 1'b0;
-                        state      <= START;
+                    if (tx_start && baud_div != 0) begin
+                        data_reg  <= tx_data;
+                        tx        <= 1'b0;
+                        tx_busy   <= 1'b1;
+                        bit_index <= 0;
+                        count     <= 0;
+                        state     <= START;
                     end
                 end
 
                 START: begin
-                    if (baud_count >= baud_div - 1'b1) begin
-                        baud_count <= 16'd0;
-                        tx         <= data_reg[0];
-                        state      <= DATA;
+                    if (baud_tick) begin
+                        count <= 0;
+                        tx <= data_reg[0];
+                        state <= DATA;
                     end else begin
-                        baud_count <= baud_count + 1'b1;
+                        count <= count + 1'b1;
                     end
                 end
 
                 DATA: begin
-                    if (baud_count >= baud_div - 1'b1) begin
-                        baud_count <= 16'd0;
+                    if (baud_tick) begin
+                        count <= 0;
 
-                        if (bit_count == 4'd7) begin
-                            tx    <= 1'b1;
+                        if (bit_index == 7) begin
+                            tx <= 1'b1;
                             state <= STOP;
                         end else begin
-                            bit_count <= bit_count + 1'b1;
-                            tx <= data_reg[bit_count + 1'b1];
+                            bit_index <= bit_index + 1'b1;
+                            tx <= data_reg[bit_index + 1'b1];
                         end
                     end else begin
-                        baud_count <= baud_count + 1'b1;
+                        count <= count + 1'b1;
                     end
                 end
 
                 STOP: begin
-                    if (baud_count >= baud_div - 1'b1) begin
-                        baud_count <= 16'd0;
-                        tx_done    <= 1'b1;
-                        tx_busy    <= 1'b0;
-                        state      <= IDLE;
+                    if (baud_tick) begin
+                        count <= 0;
+                        tx_done <= 1'b1;
+                        tx_busy <= 1'b0;
+                        state <= IDLE;
                     end else begin
-                        baud_count <= baud_count + 1'b1;
+                        count <= count + 1'b1;
                     end
                 end
 
