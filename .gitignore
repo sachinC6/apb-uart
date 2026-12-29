@@ -1,0 +1,30 @@
+# Simulation outputs
+*.vvp
+*.out
+*.vcd
+*.fst
+*.lxt
+*.log
+
+# Verilator
+obj_dir/
+
+# ModelSim / Questa
+work/
+transcript
+*.wlf
+
+# Vivado
+.Xil/
+*.jou
+*.str
+*.runs/
+*.cache/
+*.sim/
+*.hw/
+*.ip_user_files/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+*.swp
