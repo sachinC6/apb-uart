@@ -30,8 +30,7 @@ module uart_tx_tb;
         $dumpfile("uart_tx.vcd");
         $dumpvars(0, uart_tx_tb);
 
-        #20;
-        rst = 0;
+        #20 rst = 0;
 
         @(negedge clk);
         tx_start = 1;
@@ -43,10 +42,9 @@ module uart_tx_tb;
         #10;
 
         if (tx !== 1'b1)
-            $display("FAIL: TX did not return to idle");
-
+            $display("FAIL: TX idle check");
         else
-            $display("TX test completed");
+            $display("UART TX TEST PASS");
 
         $finish;
     end
