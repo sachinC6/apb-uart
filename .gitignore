@@ -1,10 +1,11 @@
 # Simulation outputs
 *.vvp
-*.out
 *.vcd
 *.fst
 *.lxt
+*.out
 *.log
+build/
 
 # Verilator
 obj_dir/
@@ -24,7 +25,7 @@ transcript
 *.hw/
 *.ip_user_files/
 
-# OS and editor files
+# Editor and OS files
 .DS_Store
 Thumbs.db
 *.swp
