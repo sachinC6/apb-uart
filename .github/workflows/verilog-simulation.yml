@@ -1,0 +1,50 @@
+
+name: Verilog Simulation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  simulation:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Icarus Verilog
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y iverilog
+
+      - name: Create build directory
+        run: mkdir -p build
+
+      - name: Run UART TX testbench
+        run: |
+          iverilog -g2012 -Wall -o build/uart_tx_tb.vvp rtl/uart_tx.v tb/uart_tx_tb.v
+          vvp build/uart_tx_tb.vvp
+
+      - name: Run UART RX testbench
+        run: |
+          iverilog -g2012 -Wall -o build/uart_rx_tb.vvp rtl/uart_rx.v tb/uart_rx_tb.v
+          vvp build/uart_rx_tb.vvp
+
+      - name: Run FIFO testbench
+        run: |
+          iverilog -g2012 -Wall -o build/sync_fifo_tb.vvp rtl/sync_fifo.v tb/sync_fifo_tb.v
+          vvp build/sync_fifo_tb.vvp
+
+      - name: Run UART loopback testbench
+        run: |
+          iverilog -g2012 -Wall -o build/uart_loopback_tb.vvp rtl/uart_tx.v rtl/uart_rx.v tb/uart_loopback_tb.v
+          vvp build/uart_loopback_tb.vvp
+
+      - name: Run APB UART testbench
+        run: |
+          iverilog -g2012 -Wall -o build/apb_uart_tb.vvp rtl/sync_fifo.v rtl/uart_tx.v rtl/uart_rx.v rtl/baud_generator.v rtl/uart_top.v rtl/apb_slave.v rtl/apb_uart.v tb/apb_uart_tb.v
+          vvp build/apb_uart_tb.vvp
