@@ -7,6 +7,7 @@ module apb_uart_tb;
  wire [31:0] PRDATA;
  reg uart_rx=1;
  wire uart_tx;
+ wire uart_rx = uart_tx;   // loopback
  integer errors=0;
  apb_uart #(.FIFO_DEPTH(2)) dut(
   .PCLK(PCLK),.PRESETn(PRESETn),.PSEL(PSEL),.PENABLE(PENABLE),.PWRITE(PWRITE),
